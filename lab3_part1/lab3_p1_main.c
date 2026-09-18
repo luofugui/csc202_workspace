@@ -10,7 +10,7 @@ void msp_printf(char* buffer, unsigned int value);
 // --------------------------------------------------
 // 2. Define a structure to hold different data types
 // --------------------------------------------------
-// 结构体定义：用于测试各个数据类型的内存占用字节数
+// 
 typedef struct
 {
     unsigned long int LA;
