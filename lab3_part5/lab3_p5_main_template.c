@@ -2,11 +2,11 @@
 //*****************************    C Source Code    ***************************
 //*****************************************************************************
 //
-//  DESIGNER NAME:  
+//  DESIGNER NAME:  Yanxin Luo
 //
-//       LAB NAME:  
+//       LAB NAME:  MC CLASS
 //
-//      FILE NAME:  
+//      FILE NAME:  Lab3_p5_main_template.c
 //
 //-----------------------------------------------------------------------------
 //
@@ -52,7 +52,6 @@
 //-----------------------------------------------------------------------------
 // Loads standard C include files
 //-----------------------------------------------------------------------------
-
 //-----------------------------------------------------------------------------
 // Loads MSP launchpad board support macros and definitions
 //-----------------------------------------------------------------------------
@@ -67,7 +66,9 @@
 //-----------------------------------------------------------
 void msp_printf(char* buffer, unsigned int value);
 // TODO: Enter the prototype for your functions here
-
+uint32_t my_asm_bitset(uint32_t reg_value, uint32_t bit_mask);
+uint32_t my_asm_bitclr(uint32_t reg_value, uint32_t bit_mask);
+uint32_t my_asm_bitcheck(uint32_t reg_value, uint32_t bit_mask);
 
 //-----------------------------------------------------------------------------
 // Define symbolic constants used by program
@@ -137,7 +138,7 @@ int main(void)
   // READ
   // MODIFY
   // WRITE
-  
+  *test_reg32 = my_asm_bitset(*test_reg32, PIE_BIT_MASK);
   msp_printf("    --> Test reg = 0x%04X\r\n", *test_reg32);
   msp_printf("\r\n",0);
 
@@ -148,7 +149,7 @@ int main(void)
   msp_printf("PROBLEM 2: Setting RD bit\r\n", 0);
 
   // TODO: Enter your code here for problem 2
-
+    *test_reg32 = my_asm_bitset(*test_reg32, RD_BIT_MASK);
   msp_printf("    --> Test reg = 0x%04X\r\n", *test_reg32);
   msp_printf("\r\n",0);
 
@@ -159,7 +160,7 @@ int main(void)
   msp_printf("PROBLEM 3: Setting CRS bits\r\n", 0);
 
   // TODO: Enter your code here for problem 3
-
+    *test_reg32 = my_asm_bitset(*test_reg32, CRS_BIT_MASK);
   msp_printf("    --> Test reg = 0x%04X\r\n", *test_reg32);
   msp_printf("\r\n",0);
 
@@ -170,7 +171,7 @@ int main(void)
   msp_printf("PROBLEM 4: Setting A[3:0] bits\r\n", 0);
 
   // TODO: Enter your code here for problem 4
-
+    *test_reg32 = my_asm_bitset(*test_reg32, A0_BIT_MASK | A1_BIT_MASK | A2_BIT_MASK | A3_BIT_MASK);
   msp_printf("    --> Test reg = 0x%04X\r\n", *test_reg32);
   msp_printf("\r\n",0);
 
@@ -183,7 +184,11 @@ int main(void)
   msp_printf("PROBLEM 5: Testing bit A2\r\n", 0);
 
   // TODO: Enter your code here for problem 5
-
+    if (my_asm_bitcheck(*test_reg32, A2_BIT_MASK)) {
+      msp_printf("Bit A2 is 1\r\n", 0);
+    } else {
+        msp_printf("The bit A2 is 0\r\n", 0);
+    }
   msp_printf("\r\n",0);
 
 
@@ -193,7 +198,7 @@ int main(void)
   msp_printf("PROBLEM 6: Clearing A[2] bit\r\n", 0);
 
   // TODO: Enter your code here for problem 6
-
+    *test_reg32 = my_asm_bitclr(*test_reg32, A2_BIT_MASK);
   msp_printf("    --> Test reg = 0x%04X\r\n", *test_reg32);
   msp_printf("\r\n",0);
 
@@ -204,7 +209,8 @@ int main(void)
   msp_printf("PROBLEM 7: Clear CRS bits and set PRS bits\r\n", 0);
 
   // TODO: Enter your code here for problem 7
-
+    *test_reg32 = my_asm_bitclr(*test_reg32, CRS_BIT_MASK);
+  *test_reg32 = my_asm_bitset(*test_reg32, PRS_BIT_MASK);
   msp_printf("    --> Test reg = 0x%04X\r\n", *test_reg32);
   msp_printf("\r\n",0);
 
@@ -221,7 +227,13 @@ int main(void)
   msp_printf("PROBLEM 8: Testing bit A2\r\n", 0);
 
   // TODO: Enter your code here for problem 8
-
+    if (my_asm_bitcheck(*test_reg32, A2_BIT_MASK)) {
+      msp_printf("Bit A2=1 so clearing it\r\n", 0);
+      *test_reg32 = my_asm_bitclr(*test_reg32, A2_BIT_MASK);
+  } else {
+      msp_printf("Bit A2=0 so setting it\r\n", 0);
+      *test_reg32 = my_asm_bitset(*test_reg32, A2_BIT_MASK);
+  }
   msp_printf("    --> Test reg = 0x%04X\r\n", *test_reg32);
   msp_printf("\r\n",0);
 
@@ -238,7 +250,14 @@ int main(void)
   msp_printf("PROBLEM 9: Testing bit MD & setting mode bits\r\n", 0);
 
   // TODO: Enter your code here for problem 9
-
+    if (my_asm_bitcheck(*test_reg32, MD_BIT_MASK) == 0) {
+      msp_printf("Bit MD=0, setting mode=10\r\n", 0);
+      *test_reg32 = my_asm_bitclr(*test_reg32, MODE_BIT_MASK);
+      *test_reg32 = my_asm_bitset(*test_reg32, MODE_10_BIT_VALUE);
+    } else {
+        msp_printf("Bit MD=1, setting mode=11\r\n", 0);
+        *test_reg32 = my_asm_bitset(*test_reg32, MODE_BIT_MASK);
+    }
   msp_printf("    --> Test reg = 0x%04X\r\n", *test_reg32);
   msp_printf("\r\n",0);
 
@@ -249,7 +268,7 @@ int main(void)
   msp_printf("PROBLEM 10: Clearing all bits\r\n", 0);
 
   // TODO: Enter your code here for problem 10
-
+    *test_reg32 = my_asm_bitclr(*test_reg32, 0xFFFFFFFF);
   msp_printf("    --> Test reg = 0x%04X\r\n", *test_reg32);
   msp_printf("\r\n",0);
 
@@ -261,3 +280,21 @@ int main(void)
 } /* main */
 
 
+
+// --------------------------------------------------
+// 4. uart output print function
+// --------------------------------------------------
+void msp_printf(char* buffer, unsigned int value)
+{
+    unsigned int i = 0;
+    unsigned int len = 0;
+    char string[80];
+
+    len = sprintf(string, buffer, value);
+
+    // Walk through array to send each character to serial port
+    for (i = 0; i < len; i++)
+    {
+        UART_out_char(string[i]);
+    }
+}

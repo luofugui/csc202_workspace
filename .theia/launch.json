@@ -94,6 +94,24 @@
                 "name": "lab3_part1",
                 "resourceId": "/lab3_part1"
             }
+        },
+        {
+            "name": "lab3_part4",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab3_part4",
+                "resourceId": "/lab3_part4"
+            }
+        },
+        {
+            "name": "lab3_part5",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab3_part5",
+                "resourceId": "/lab3_part5"
+            }
         }
     ]
 }

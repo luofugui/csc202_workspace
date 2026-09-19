@@ -207,6 +207,7 @@ int main(void)
   // ***************************************************************************
   msp_printf("PROBLEM 7: Clear CRS bits and set PRS bits\r\n", 0);
   *test_reg32 = clear_bit(*test_reg32,CRS_BIT_MASK);
+   *test_reg32 = set_bit(*test_reg32,PRS_BIT_MASK);
   // TODO: Enter your code here for problem 7
 
   msp_printf("    --> Test reg = 0x%04X\r\n", *test_reg32);
