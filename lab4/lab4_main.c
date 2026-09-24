@@ -130,7 +130,7 @@ void run_lab4_part2(void)
             msec_delay(DELAY_200MS);
         }
         // Backward: LD6 down to LD1
-        for (int8_t i = 6; i > 0; i--)
+        for (int8_t i = LED_BAR_LD6_IDX; i > LED_BAR_LD0_IDX; i--)
         {
             leds_on(1 << i);
             msec_delay(DELAY_200MS);
