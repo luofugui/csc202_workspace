@@ -109,7 +109,7 @@ void run_lab4_part2(void)
     for (uint8_t cycle = 0; cycle < 5; cycle++)
     {
         // Forward: LD0 to LD7
-        for (int8_t i = 0; i < 8; i++)
+        for (int8_t i = LED_BAR_LD0_IDX; i <= LED_BAR_LD7_IDX; i++)
         {
             leds_on(1 << i);
             msec_delay(DELAY_200MS);
@@ -121,6 +121,10 @@ void run_lab4_part2(void)
             msec_delay(DELAY_200MS);
         }
     }
+    
+    led_on(LED_BAR_LD0_IDX);
+    msec_delay(DELAY_200MS);
+
     leds_off();
 }
 
