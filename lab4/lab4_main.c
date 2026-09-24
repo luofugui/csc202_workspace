@@ -1,13 +1,28 @@
 // *****************************************************************************
-// ***************************    C Source Code     ****************************
-// *****************************************************************************
-//    DESIGNER NAME:  Yanxin Luo
-//         VERSION:  1.0
-//       FILE NAME:  main.c
+//   DESIGNER NAME:  Yanxin (Jeff) Luo
+//        VERSION:  1.0
+//      FILE NAME:  lab4_main.c
+//    CREATE DATE:  2026-09-24
 //-----------------------------------------------------------------------------
 // DESCRIPTION:
-//    CSC202 Lab 4: LED Bar and 7-Segment Display Exercises
-//    Includes Parts 1 through 6 using LaunchPad.h API.
+//    CSC202 Lab 4: Interfacing to Output Devices (LED Bar and 7-Segment Displays)
+//    This program demonstrates output device control using the MSPM0G3507, 
+//    including LED bar patterns, binary counting, and 7-segment display 
+//    multiplexing (Parts 1 to 6).
+//
+// HARDWARE / CONNECTIONS:
+//    - MCU Platform: TI MSPM0G3507 LaunchPad
+//    - LED Bar (LD0-LD7): Connected to GPIO Port A (Pins PA0-PA7)
+//    - 7-Segment Display (DIG0-DIG3): Connected to GPIO Port B for Digit Enable
+//    - Jumper J18: 
+//        * Shorted (ON)  : For Part 1 - Part 3 (LED Bar isolation enabled)
+//        * Removed (OFF) : For Part 4 - Part 6 (7-Segment multiplexing enabled)
+//
+// TIMING REQUIREMENTS:
+//    - Part Transition Delay: 2000 ms (2.0 seconds) between each lab part
+//    - LED Pattern Delays   : 200 ms - 500 ms depending on the part
+//    - 7-Seg Scan Delay     : 2 ms - 5 ms per digit to ensure smooth persistence
+//                             of vision without flickering
 // *****************************************************************************
 
 #include <stdint.h>
