@@ -1,0 +1,7 @@
+.theia/
+Debug/
+syscfg/
+*.out
+*.o
+*.obj
+*.d_raw
