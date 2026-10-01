@@ -130,6 +130,42 @@
                 "name": "lab4",
                 "resourceId": "/lab4/lab4_main.c"
             }
+        },
+        {
+            "name": "lab5",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab5",
+                "resourceId": "/lab5"
+            }
+        },
+        {
+            "name": "lab5 (1)",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab5",
+                "resourceId": "/lab5/lab5_main.c"
+            }
+        },
+        {
+            "name": "lab4 (2)",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab4",
+                "resourceId": "/lab4/LaunchPad.h"
+            }
+        },
+        {
+            "name": "lab5 (2)",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab5",
+                "resourceId": "/lab5/LaunchPad.c"
+            }
         }
     ]
 }
