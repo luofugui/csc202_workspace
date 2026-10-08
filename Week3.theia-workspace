@@ -7,7 +7,9 @@
       "path": ""
     }
   ],
-  "settings": {},
+"settings": {
+    "CCS.debug.breakpoint.showCore": false
+},
   "launch": {
     "version": "0.2.0",
     "configurations": [
