@@ -211,6 +211,33 @@
                 "name": "lab6",
                 "resourceId": "/lab6/LaunchPad.c"
             }
+        },
+        {
+            "name": "lab7",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab7",
+                "resourceId": "/lab7"
+            }
+        },
+        {
+            "name": "lab7_p3",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab7_p3",
+                "resourceId": "/lab7_p3"
+            }
+        },
+        {
+            "name": "lab7_p4",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab7_p4",
+                "resourceId": "/lab7_p4"
+            }
         }
     ]
 }
