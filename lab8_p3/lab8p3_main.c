@@ -203,16 +203,16 @@ void GROUP1_IRQHandler(void)
       case CPUSS_INT_GROUP_IIDX_STAT_INT0:
         if ((GPIOA->CPU_INT.MIS & PB2_INTERRUPT_MASK) == PB2_INTERRUPT_MASK)
         {
-          GPIOA->CPU_INT.ICLR       = PB2_INTERRUPT_MASK;
+          GPIOA->CPU_INT.ICLR = PB2_INTERRUPT_MASK;
           pb2_temperature_adc_value = ADC0_in(TEMPERATURE_ADC_CHANNEL);
-          pb2_temperature_pending   = true;
+          pb2_temperature_pending = true;
         }
         break;
       // Handle PB1 interrupt (stop button)
       case CPUSS_INT_GROUP_IIDX_STAT_INT1:
         if ((GPIOB->CPU_INT.MIS & PB1_INTERRUPT_MASK) == PB1_INTERRUPT_MASK)
         {
-          pb1_stop_flag       = true;
+          pb1_stop_flag = true;
           GPIOB->CPU_INT.ICLR = PB1_INTERRUPT_MASK;
         }
         break;
