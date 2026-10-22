@@ -15,10 +15,11 @@
 #include <stdint.h>
 
 #include "LaunchPad.h"
+#include "adc.h"
 #include "clock.h"
 #include "lcd1602.h"
-#include "adc.h"
 #include <ti/devices/msp/msp.h>
+
 
 //-----------------------------------------------------------------------------
 // Symbolic Constants
@@ -31,10 +32,10 @@
 #define DELAY_DEBOUNCE (10U)
 #define COUNTER_LCD_COLUMN (6U)
 #define ADC_TREASHOLD 2000
-#define PHOTOSENSOR_ADC0_CHANNEL    7
+#define PHOTOSENSOR_ADC0_CHANNEL (7U)
 
 //-----------------------------------------------------------------------------
-// Interrupt Flags
+// Interrupt Flags potentiometer
 //-----------------------------------------------------------------------------
 
 static volatile bool pb1_stop_flag     = false;
@@ -44,7 +45,7 @@ static volatile bool pb2_press_pending = false;
 // Function Prototypes
 //-----------------------------------------------------------------------------
 
-void run_lab8_part1(void);
+void        run_lab8_part1(void);
 static void config_pb1_interrupts(void);
 static void config_pb2_interrupts(void);
 
@@ -63,11 +64,11 @@ int main(void)
   lcd1602_init();
   dipsw_init();
   leds_init();
-  OPA0_init(7);
+  OPA0_init(PHOTOSENSOR_ADC0_CHANNEL);
   OPA0_enable();
   ADC0_init(ADC12_MEMCTL_VRSEL_INTREF_VSSA);
   config_pb1_interrupts();
-    config_pb2_interrupts();
+  config_pb2_interrupts();
 
   run_lab8_part1();
   leds_off();
@@ -79,33 +80,49 @@ int main(void)
 }
 void run_lab8_part1(void)
 {
-    bool done = false;
-    uint16_t adc_value = 0;
-  const  char* dark_msg = "Status: Dark   ";
-   const char* light_msg = "Status: Light ";
-    while(!done)
+  bool        done      = false;
+  uint16_t    adc_value = 0;
+  const char *dark_msg  = "Status: Dark   ";
+  const char *light_msg = "Status: Light ";
+  while (!done)
+  {
+    lcd_set_ddram_addr(LCD_LINE1_ADDR);
+
+    // read ADC0
+    adc_value = ADC0_in(PHOTOSENSOR_ADC0_CHANNEL);
+    if (adc_value < ADC_TREASHOLD)
     {
-        lcd_set_ddram_addr(LCD_LINE1_ADDR);
-
-        // read ADC0
-        adc_value = ADC0_in(PHOTOSENSOR_ADC0_CHANNEL);
-        if(adc_value < ADC_TREASHOLD)
-        {
-            lcd_write_string(dark_msg);
-        }
-        else 
-        {
-            lcd_write_string(light_msg);
-        }
-
-        lcd_set_ddram_addr(LCD_LINE2_ADDR);
-        lcd_write_doublebyte(adc_value);
-
-       
-
-        msec_delay(COUNTER_DELAY_MS);
-
+      lcd_write_string(dark_msg);
     }
+    else
+    {
+      lcd_write_string(light_msg);
+    }
+
+    lcd_set_ddram_addr(LCD_LINE2_ADDR);
+    lcd_write_doublebyte(adc_value);
+
+    if (pb1_stop_flag == true)
+    {
+     done = true;
+    }
+    msec_delay(COUNTER_DELAY_MS);
+  }
+   __disable_irq();
+      GPIOB->CPU_INT.IMASK &= ~PB1_INTERRUPT_MASK;
+      GPIOB->CPU_INT.ICLR = PB1_INTERRUPT_MASK;
+      NVIC_DisableIRQ(GPIOB_INT_IRQn);
+
+      leds_disable();
+      leds_off();
+      seg7_off();
+      dipsw_deinit();
+      seg7_deinit();
+      leds_deinit();
+
+      lcd_clear();
+      lcd_set_ddram_addr(LCD_LINE1_ADDR);
+      lcd_write_string("Program Stopped");
 }
 
 static void config_pb1_interrupts(void)
