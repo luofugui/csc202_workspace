@@ -8,7 +8,9 @@
     }
   ],
 "settings": {
-    "CCS.debug.breakpoint.showCore": false
+    "CCS.debug.breakpoint.showCore": false,
+    "CCS.debug.serial.options.sendCharactersOnEnter": true,
+    "CCS.debug.serial.options.localEcho": true
 },
   "launch": {
     "version": "0.2.0",

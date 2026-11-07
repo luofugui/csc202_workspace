@@ -27,12 +27,10 @@ int main(void)
   launchpad_gpio_init();
 
   lp_leds_init();
-  lp_leds_deinit();
   leds_init();
   leds_disable();
   seg7_init();
   seg7_off();
-  seg7_deinit();
 
   I2C_mstr_init();
   lcd1602_init();
@@ -85,10 +83,6 @@ void run_lab10_part1(void)
         name[name_length] = character;
         name_length++;
         UART_out_char(character);
-      }
-      else
-      {
-        UART_out_char('\a');
       }
     }
   }
