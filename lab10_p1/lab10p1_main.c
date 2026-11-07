@@ -1,7 +1,7 @@
 /*******************************************************************************
  * DESIGNER NAME:  Yanxin Luo
  * VERSION:        1.0
- * FILE NAME:      lab10_main.c
+ * FILE NAME:      lab10p1_main.c
  *------------------------------------------------------------------------------
  * DESCRIPTION:
  *   CSC202 Lab 10 Part 1: Receive a name over UART and display it on the LCD.
@@ -23,6 +23,7 @@ void run_lab10_part1(void);
 
 int main(void)
 {
+  /* Initialize the board peripherals used by this lab. */
   clock_init_40mhz();
   launchpad_gpio_init();
 
@@ -45,6 +46,7 @@ int main(void)
 
 void run_lab10_part1(void)
 {
+  /* Reserve one extra byte for the string terminator. */
   char    name[NAME_MAX_LENGTH + 1U];
   uint8_t name_length = 0U;
   char    character;
@@ -53,6 +55,7 @@ void run_lab10_part1(void)
 
   for (;;)
   {
+    /* Read one character at a time until Enter ends the name. */
     character = UART_in_char();
 
     if (character == '\r')
@@ -65,6 +68,7 @@ void run_lab10_part1(void)
 
     if ((character == '\b') || (character == 0x7f))
     {
+      /* Remove one stored character and erase it from the terminal. */
       if (name_length > 0U)
       {
         name_length--;
@@ -78,6 +82,7 @@ void run_lab10_part1(void)
 
     if ((character >= ' ') && (character <= '~'))
     {
+      /* Keep the name short enough to fit after NAME_PREFIX on the LCD. */
       if (name_length < NAME_MAX_LENGTH)
       {
         name[name_length] = character;
@@ -87,6 +92,7 @@ void run_lab10_part1(void)
     }
   }
 
+  /* Show the completed name and indicate that the program has stopped. */
   lcd_set_ddram_addr(LCD_LINE1_ADDR);
   lcd_write_string(NAME_PREFIX);
   lcd_write_string(name);

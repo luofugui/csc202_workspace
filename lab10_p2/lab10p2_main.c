@@ -34,6 +34,7 @@ static void display_temp(void);
 
 int main(void)
 {
+  /* Initialize the board peripherals and ADC used by the menu options. */
   clock_init_40mhz();
   launchpad_gpio_init();
   leds_init();
@@ -53,6 +54,10 @@ int main(void)
   }
 }
 
+/*
+ * Run the UART menu and dispatch each valid selection to its corresponding
+ * counter, temperature, LED, or shutdown operation.
+ */
 void run_lab10_part2(void)
 {
   bool ignore_line_feed = false;
@@ -104,6 +109,11 @@ void run_lab10_part2(void)
   }
 }
 
+/*
+ * Read and echo one menu selection from a line of UART input.
+ * The line-feed flag skips the LF that may follow a CR from the terminal.
+ * Returns the single printable selection, or '\0' for an empty or invalid line.
+ */
 static char read_selection(bool *ignore_line_feed)
 {
   char    character;
@@ -152,6 +162,10 @@ static char read_selection(bool *ignore_line_feed)
   }
 }
 
+/*
+ * Send a null-terminated string through UART.
+ * string points to the first character to transmit.
+ */
 static void uart_write_string(const char *string)
 {
   while (*string != '\0')
@@ -161,6 +175,7 @@ static void uart_write_string(const char *string)
   }
 }
 
+/* Display the available menu choices and prompt for input. */
 static void display_menu(void)
 {
   uart_write_string("MENU OPTIONS\r\n");
@@ -171,6 +186,7 @@ static void display_menu(void)
   uart_write_string("Enter your selection: ");
 }
 
+/* Flash all LEDs the configured number of times, then disable them. */
 static void flash_leds(void)
 {
   uint8_t flash;
@@ -186,6 +202,10 @@ static void flash_leds(void)
   leds_disable();
 }
 
+/*
+ * Update and display the counter on the selected seven-segment digit.
+ * Increment the counter when increment is true; otherwise display its value.
+ */
 static void update_seg7(bool increment)
 {
   static uint8_t count = 0U;
@@ -198,6 +218,7 @@ static void update_seg7(bool increment)
   seg7_hex(count, SEG7_DIGIT_ZERO);
 }
 
+/* Read the thermistor and display the rounded temperature in Fahrenheit. */
 static void display_temp(void)
 {
   uint32_t temperature_adc_value;
