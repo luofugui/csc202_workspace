@@ -306,7 +306,6 @@
                 "name": "lab9",
                 "resourceId": "/lab9/lab9_main.c"
             }
-<<<<<<< HEAD
         },
         {
             "name": "lab10_p1",
@@ -325,8 +324,15 @@
                 "name": "lab10_p2",
                 "resourceId": "/lab10_p2"
             }
-=======
->>>>>>> d3816712cb351aa431d766786b1dcd8b81c6f878
+        },
+        {
+            "name": "lab11_p1",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab11_p1",
+                "resourceId": "/lab11_p1"
+            }
         }
     ]
 }
