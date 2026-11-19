@@ -333,6 +333,24 @@
                 "name": "lab11_p1",
                 "resourceId": "/lab11_p1"
             }
+        },
+        {
+            "name": "final_Project",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "final_Project",
+                "resourceId": "/final_Project"
+            }
+        },
+        {
+            "name": "lab12_p1",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab12_p1",
+                "resourceId": "/lab12_p1"
+            }
         }
     ]
 }
