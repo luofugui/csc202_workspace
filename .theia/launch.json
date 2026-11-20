@@ -351,6 +351,15 @@
                 "name": "lab12_p1",
                 "resourceId": "/lab12_p1"
             }
+        },
+        {
+            "name": "lab12_p2",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "lab12_p2",
+                "resourceId": "/lab12_p2"
+            }
         }
     ]
 }

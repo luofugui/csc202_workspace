@@ -4,8 +4,15 @@
  * FILE NAME:      lab12p1_main.c
  *------------------------------------------------------------------------------
  * DESCRIPTION:
- *   CSC202 Lab 12 Part 1: a TIMA0 interrupt updates a seven-segment countdown
- *   while the main thread scrolls a message across the LCD.
+ *   CSC202 Lab 12 Part 1: TIMA0 generates 1 ms interrupts to update a
+ *   seven-segment countdown every three seconds while the main thread scrolls
+ *   "Programming is fun" across the LCD. The application stops the timer and
+ *   displays "Program Stopped" when the countdown reaches zero.
+ *
+ * HARDWARE NOTES:
+ *   TIMA0 is used as an internal timer and does not drive an I/O pin.
+ *   The countdown is displayed on DIG3 of the expansion-board seven-segment
+ *   display. The LCD shows the scrolling message on its first line.
  ******************************************************************************/
 
 #include <stdbool.h>
@@ -17,12 +24,12 @@
 #include "clock.h"
 #include "lcd1602.h"
 
-#define TIMER_TICK_HZ          (1000000U)
-#define TIMER_TICK_PERIOD_MS   (1U)
-#define COUNTDOWN_START        (9U)
-#define COUNTDOWN_PERIOD_MS    (3000U)
-#define LCD_SCROLL_DELAY_MS    (200U)
-#define LCD_LINE_LENGTH        (16U)
+#define TIMER_TICK_HZ          (1000000)
+#define TIMER_TICK_PERIOD_MS   (1)
+#define COUNTDOWN_START        (9)
+#define COUNTDOWN_PERIOD_MS    (3000)
+#define LCD_SCROLL_DELAY_MS    (200)
+#define LCD_LINE_LENGTH        (16)
 
 static volatile uint8_t countdown = COUNTDOWN_START;
 static volatile uint16_t millisecond_count = 0U;
@@ -33,24 +40,41 @@ static void configure_countdown_timer(void);
 static void stop_countdown_timer(void);
 static void scroll_lcd_message(void);
 
+/*
+ * @brief Initialize the board and run the Lab 12 Part 1 application.
+ *
+ * Initializes the system clock and LaunchPad GPIO, then starts the countdown
+ * and LCD scrolling application.
+ *
+ * @return None. The application remains active after the countdown completes.
+ */
 int main(void)
 {
+  /* Set the system clock and configure the LaunchPad GPIO infrastructure. */
   clock_init_40mhz();
   launchpad_gpio_init();
 
   run_lab12_part1();
 
+  /* Keep the application alive if the main application function returns. */
   while (true)
   {
   }
 }
 
 /*
- * Run the timer-controlled countdown and scroll the required LCD message
- * until the timer ISR signals that the countdown has reached zero.
+ * @brief Run the timer-controlled countdown and scroll the LCD message.
+ *
+ * Initializes the LCD and expansion-board displays, then scrolls
+ * "Programming is fun" while the TIMA0 interrupt independently counts time.
+ * When the countdown reaches zero, the timer is stopped and the LCD displays
+ * the program-stopped message.
+ *
+ * @return None.
  */
 void run_lab12_part1(void)
 {
+  /* Initialize the LCD and expansion-board display hardware. */
   I2C_mstr_init();
   lcd1602_init();
 
@@ -59,19 +83,23 @@ void run_lab12_part1(void)
   leds_off();
   leds_disable();
 
+  /* Reset the countdown state and show its initial value on DIG3. */
   countdown = COUNTDOWN_START;
   millisecond_count = 0U;
   countdown_finished = false;
   seg7_hex(countdown, SEG7_DIG3_ENABLE_IDX);
 
+  /* Start with a cleared LCD, then enable the periodic timer interrupt. */
   lcd_clear();
   configure_countdown_timer();
 
+  /* Keep the main thread available for LCD updates while the ISR counts. */
   while (!countdown_finished)
   {
     scroll_lcd_message();
   }
 
+  /* Stop timing and display the required completion message. */
   stop_countdown_timer();
 
   lcd_clear();
@@ -80,11 +108,17 @@ void run_lab12_part1(void)
 }
 
 /*
- * Configure TIMA0 for a 1 MHz up-counter that generates a zero event every
- * millisecond. The timer signal remains internal; no timer I/O pin is used.
+ * @brief Configure TIMA0 to generate a 1 ms zero event.
+ *
+ * Selects the 1 MHz timer clock, loads 999 for a period of 1000 timer ticks,
+ * enables zero-event interrupts, and starts the counter. The timer signal is
+ * internal and does not use a pin.
+ *
+ * @return None.
  */
 static void configure_countdown_timer(void)
 {
+  /* Reset and enable the timer peripheral before configuring its registers. */
   TIMA0->GPRCM.RSTCTL = (GPTIMER_RSTCTL_KEY_UNLOCK_W |
                          GPTIMER_RSTCTL_RESETSTKYCLR_CLR |
                          GPTIMER_RSTCTL_RESETASSERT_ASSERT);
@@ -100,6 +134,7 @@ static void configure_countdown_timer(void)
       GPTIMER_CPS_PCNT_MASK &
       ((get_bus_clock_freq() / TIMER_TICK_HZ) - 1U);
 
+  /* 999 plus the starting count gives 1000 ticks, or 1 ms at 1 MHz. */
   TIMA0->COUNTERREGS.LOAD =
       GPTIMER_LOAD_LD_MASK & ((TIMER_TICK_HZ / 1000U) - 1U);
   TIMA0->COUNTERREGS.CTRCTL = (GPTIMER_CTRCTL_CVAE_ZEROVAL |
@@ -114,7 +149,12 @@ static void configure_countdown_timer(void)
 }
 
 /*
- * Stop TIMA0 and disable both its peripheral and NVIC interrupt sources.
+ * @brief Stop TIMA0 and disable its interrupt sources.
+ *
+ * Disables the counter, timer interrupt, timer clock, and NVIC interrupt,
+ * then clears any pending NVIC request.
+ *
+ * @return None.
  */
 static void stop_countdown_timer(void)
 {
@@ -126,7 +166,13 @@ static void stop_countdown_timer(void)
 }
 
 /*
- * Redraw a 16-character window of "Programming is fun" on LCD line 1.
+ * @brief Display the next 16-character window of the scrolling message.
+ *
+ * Characters beyond the end of the message are replaced with spaces. The
+ * offset advances after each display interval and wraps after the message has
+ * moved fully across the LCD.
+ *
+ * @return None.
  */
 static void scroll_lcd_message(void)
 {
@@ -136,6 +182,7 @@ static void scroll_lcd_message(void)
   char line[LCD_LINE_LENGTH + 1U];
   uint16_t column;
 
+  /* Build a complete LCD row from the current message offset. */
   for (column = 0U; column < LCD_LINE_LENGTH; column++)
   {
     uint16_t message_index = scroll_offset + column;
@@ -149,6 +196,7 @@ static void scroll_lcd_message(void)
   lcd_write_string(line);
   msec_delay(LCD_SCROLL_DELAY_MS);
 
+  /* Advance one character, then wrap after the message and trailing spaces. */
   scroll_offset++;
   if (scroll_offset >= (message_length + LCD_LINE_LENGTH))
   {
@@ -156,14 +204,24 @@ static void scroll_lcd_message(void)
   }
 }
 
+/*
+ * @brief Handle TIMA0 zero events and update the countdown.
+ *
+ * Accumulates 1 ms timer events until three seconds have elapsed, decrements
+ * the displayed digit, and marks the countdown complete at zero.
+ *
+ * @return None.
+ */
 void TIMA0_IRQHandler(void)
 {
   uint32_t interrupt_index = TIMA0->CPU_INT.IIDX;
 
+  /* Ignore unrelated timer interrupts and do not update after completion. */
   if ((interrupt_index == GPTIMER_CPU_INT_IIDX_STAT_Z) &&
       !countdown_finished)
   {
     millisecond_count++;
+    /* Convert the 1 ms event count into one update every three seconds. */
     if (millisecond_count >= (COUNTDOWN_PERIOD_MS / TIMER_TICK_PERIOD_MS))
     {
       millisecond_count = 0U;
